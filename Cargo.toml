@@ -1,0 +1,25 @@
+[package]
+name = "orbit-server"
+version = "0.1.0"
+edition = "2021"
+description = "Orbit — servidor self-hosted de armazenamento (Drive + Fotos) com CAS, streaming e SQLite"
+license = "MIT"
+
+[dependencies]
+axum = { version = "0.7", features = ["multipart"] }
+tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["io"] }
+tower = "0.4"
+tower-http = { version = "0.6", features = ["trace", "cors"] }
+sqlx = { version = "0.7", features = ["runtime-tokio", "sqlite", "migrate"] }
+sha2 = "0.10"
+uuid = { version = "1", features = ["v4", "serde"] }
+image = "0.25"
+kamadak-exif = "0.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+dotenvy = "0.15"
+anyhow = "1"
