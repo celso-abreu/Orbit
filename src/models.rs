@@ -59,6 +59,7 @@ pub struct ListFilesResponse {
     pub files: Vec<File>,
 }
 
+#[allow(dead_code)]
 #[derive(Debug, Serialize)]
 pub struct HealthResponse {
     pub status: String,

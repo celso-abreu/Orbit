@@ -12,7 +12,7 @@ use tokio::io::AsyncWriteExt;
 use tokio_util::io::ReaderStream;
 use uuid::Uuid;
 
-use crate::models::{CreateFolderRequest, Folder, HealthResponse, ListFilesQuery, ListFilesResponse, ListPhotosQuery};
+use crate::models::{CreateFolderRequest, Folder, ListFilesQuery, ListFilesResponse, ListPhotosQuery};
 use crate::storage;
 use crate::AppState;
 
@@ -177,7 +177,6 @@ pub async fn upload_file(
     let mut hasher = Sha256::new();
     let mut size_bytes: i64 = 0;
     let mut file_found = false;
-    let mut tmp_file: Option<tokio::fs::File> = None;
 
     // Itera campos do multipart em streaming
     while let Some(field) = multipart
@@ -213,15 +212,10 @@ pub async fn upload_file(
             if let Some(parent) = tmp.parent() {
                 tokio::fs::create_dir_all(parent).await.map_err(AppError::from)?;
             }
-            let f = tokio::fs::File::create(&tmp).await.map_err(AppError::from)?;
-            tmp_file = Some(f);
+            let mut f = tokio::fs::File::create(&tmp).await.map_err(AppError::from)?;
             tmp_path = Some(tmp);
 
             // O campo `field` agora será consumido em chunks
-            // Precisamos re-obter o field mutável; mas já temos `field` — vamos fazer loop de chunks
-            // Como `field` é movido para dentro deste branch, fazemos chunk loop aqui
-            // Nota: field ainda é acessível via mutable reference dentro deste if
-            let mut f = tmp_file.take().unwrap();
             let mut field = field; // shadow para uso mutável
             while let Some(chunk) = field
                 .chunk()

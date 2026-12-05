@@ -1,6 +1,6 @@
 use axum::{
-    extract::{Request, State},
-    http::{HeaderMap, StatusCode},
+    extract::{FromRef, Request, State},
+    http::StatusCode,
     middleware::Next,
     response::{IntoResponse, Response},
     Json,
@@ -41,6 +41,7 @@ pub async fn require_auth(
 
 /// Extractor alternativo (caso handlers queiram usar `AuthenticatedUser` em vez de middleware).
 /// Mantido para compatibilidade com planejamento §6.3.
+#[allow(dead_code)]
 pub struct AuthenticatedUser;
 
 #[axum::async_trait]

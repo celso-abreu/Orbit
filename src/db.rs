@@ -6,7 +6,7 @@ use std::time::Duration;
 pub async fn init_pool(database_url: &str) -> anyhow::Result<SqlitePool> {
     // Usa SqliteConnectOptions para garantir PRAGMAs por conexão (WAL, busy_timeout, FK, etc.)
     // Isso é mais robusto que executar PRAGMA apenas em uma conexão do pool.
-    let mut opts = SqliteConnectOptions::from_str(database_url)?
+    let opts = SqliteConnectOptions::from_str(database_url)?
         .create_if_missing(true)
         .journal_mode(SqliteJournalMode::Wal)
         .synchronous(SqliteSynchronous::Normal)
