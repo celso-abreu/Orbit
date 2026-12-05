@@ -6,10 +6,13 @@ on:
 jobs:
   vendor:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
           ref: arena/8e457bb6-orbit
+          token: ${{ secrets.GITHUB_TOKEN }}
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
       - name: Vendor
@@ -19,9 +22,16 @@ jobs:
           tar czf vendor.tgz vendor Cargo.lock
           ls -lh vendor.tgz
           du -sh vendor
-      - name: Upload vendor
-        uses: actions/upload-artifact@v4
-        with:
-          name: vendor
-          path: vendor.tgz
-          retention-days: 1
+          ls vendor | head -n 20
+      - name: Commit vendor
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add vendor.tgz Cargo.lock || true
+          # Also add vendor directory for direct use (but vendor.tgz is enough)
+          if [ -f vendor.tgz ]; then
+            git add vendor.tgz
+            git status
+            git commit -m "ci: vendor $(date -Iseconds)" || echo "nothing to commit"
+            git push origin HEAD:arena/8e457bb6-orbit
+          fi
