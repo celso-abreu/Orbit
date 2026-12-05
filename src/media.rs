@@ -11,7 +11,10 @@ pub struct ExifData {
 /// Gera thumbnail JPEG 320x320 preservando aspecto.
 /// Deve ser chamado dentro de tokio::task::spawn_blocking.
 pub fn generate_thumbnail(blob_path: &Path, thumb_path: &Path) -> anyhow::Result<(u32, u32)> {
-    let img = image::open(blob_path)?;
+    // CAS blobs não têm extensão; usar guessed format via magic bytes (correção para blobs/<sha256>)
+    let img = image::ImageReader::open(blob_path)?
+        .with_guessed_format()?
+        .decode()?;
     // thumbnail preserva aspecto, max 320x320
     let thumb = img.thumbnail(320, 320);
     // Garante diretório pai
