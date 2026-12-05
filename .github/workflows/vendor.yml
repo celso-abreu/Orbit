@@ -1,0 +1,27 @@
+name: vendor
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "arena/8e457bb6-orbit" ]
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: arena/8e457bb6-orbit
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Vendor
+        run: |
+          cargo --version
+          cargo vendor --versioned-dirs || cargo vendor
+          tar czf vendor.tgz vendor Cargo.lock
+          ls -lh vendor.tgz
+          du -sh vendor
+      - name: Upload vendor
+        uses: actions/upload-artifact@v4
+        with:
+          name: vendor
+          path: vendor.tgz
+          retention-days: 1
